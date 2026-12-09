@@ -1,1 +1,79 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --target-size: 36px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #0f172a;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+.btn {
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.btn-sm {
+  min-block-size: 36px;
+  padding: 6px 11px;
+  font-size: 0.82rem;
+}
+
+.btn-start { background: #16a34a; }
+.btn-pause { background: #d97706; }
+.btn-stop { background: #dc2626; }
+.btn-locate { background: #0284c7; }
+.btn-neutral { background: #64748b; }
+
+.btn-locate.follow-paused {
+  background: #0f766e;
+  box-shadow: 0 0 0 2px #99f6e4;
+}
+
+.alert-error,
+.alert-backup {
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+  font-size: 0.9rem;
+}
+
+.alert-error {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+}
+
+.alert-backup {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: #eff6ff;
+  color: #1e3a8a;
+  border: 1px solid #bfdbfe;
+}

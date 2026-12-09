@@ -47,6 +47,11 @@
                 "maximumError": "8kB"
               }
             ]
+          },
+          "development": {
+            "optimization": false,
+            "extractLicenses": false,
+            "sourceMap": true
           }
         },
           "defaultConfiguration": "production"

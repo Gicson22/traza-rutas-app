@@ -4,14 +4,16 @@ import {
   collection,
   addDoc,
   doc,
+  setDoc,
   updateDoc,
   collectionData,
   query,
   orderBy,
+  limit,
   getDocs,
 } from '@angular/fire/firestore';
 import { Observable } from 'rxjs';
-import { RouteBatch, TrackPoint, Trip } from '../models/route.models';
+import { RouteBatch, StopRecord, TrackPoint, TravelMode, Trip, TripStatus } from '../models/route.models';
 
 @Injectable({
   providedIn: 'root',
@@ -21,13 +23,19 @@ export class TripService {
   private tripsCollection = collection(this.firestore, 'trips');
 
   // 1. Iniciar un nuevo viaje en Firestore
-  async createTrip(title: string, initialPoint?: TrackPoint): Promise<string> {
+  async createTrip(
+    title: string,
+    mode: TravelMode = 'walk',
+    initialPoint?: TrackPoint
+  ): Promise<string> {
     const newTrip: Omit<Trip, 'id'> = {
       title,
+      mode,
       status: 'active',
       startedAt: Date.now(),
       distanceMeters: 0,
       stopsCount: 0,
+      stops: [],
       ...(initialPoint ? { lastPoint: initialPoint } : {}),
     };
 
@@ -35,15 +43,16 @@ export class TripService {
     return docRef.id;
   }
 
-  // 2. Guardar un lote de puntos GPS (en lugar de 1 escritura por segundo)
+  // 2. Guardar un lote de puntos GPS con ID determinístico (idempotente ante reintentos offline)
   async saveRouteBatch(
     tripId: string,
     batchIndex: number,
-    points: TrackPoint[]
+    points: TrackPoint[],
+    summary?: { distanceMeters: number; stops: StopRecord[] }
   ): Promise<void> {
     if (!points.length) return;
 
-    const batchesRef = collection(this.firestore, `trips/${tripId}/batches`);
+    const batchDocRef = doc(this.firestore, `trips/${tripId}/batches/batch_${batchIndex}`);
     const batchData: Omit<RouteBatch, 'id'> = {
       tripId,
       batchIndex,
@@ -51,36 +60,52 @@ export class TripService {
       createdAt: Date.now(),
     };
 
-    await addDoc(batchesRef, batchData);
+    await setDoc(batchDocRef, batchData);
 
-    // Actualizamos solo la última ubicación en el documento padre
+    // Actualizamos última ubicación y métricas parciales en el documento padre
     const lastPoint = points[points.length - 1];
     const tripDoc = doc(this.firestore, `trips/${tripId}`);
-    await updateDoc(tripDoc, { lastPoint });
+    await updateDoc(tripDoc, {
+      lastPoint,
+      ...(summary
+        ? {
+            distanceMeters: Math.round(summary.distanceMeters),
+            stopsCount: summary.stops.length,
+            stops: summary.stops,
+          }
+        : {}),
+    });
   }
 
-  // 3. Finalizar viaje con métricas calculadas
+  // 3. Actualizar estado (ej. pausar / reanudar)
+  async updateTripStatus(tripId: string, status: TripStatus): Promise<void> {
+    const tripDoc = doc(this.firestore, `trips/${tripId}`);
+    await updateDoc(tripDoc, { status });
+  }
+
+  // 4. Finalizar viaje con métricas y paradas persistidas
   async finishTrip(
     tripId: string,
     distanceMeters: number,
-    stopsCount: number
+    stops: StopRecord[]
   ): Promise<void> {
     const tripDoc = doc(this.firestore, `trips/${tripId}`);
     await updateDoc(tripDoc, {
       status: 'completed',
       endedAt: Date.now(),
-      distanceMeters,
-      stopsCount,
+      distanceMeters: Math.round(distanceMeters),
+      stopsCount: stops.length,
+      stops,
     });
   }
 
-  // 4. Listar viajes ordenados del más reciente al más antiguo
-  getTrips(): Observable<Trip[]> {
-    const q = query(this.tripsCollection, orderBy('startedAt', 'desc'));
+  // 5. Listar los últimos viajes ordenados del más reciente al más antiguo
+  getTrips(maxTrips = 30): Observable<Trip[]> {
+    const q = query(this.tripsCollection, orderBy('startedAt', 'desc'), limit(maxTrips));
     return collectionData(q, { idField: 'id' }) as Observable<Trip[]>;
   }
 
-  // 5. Leer todos los lotes de un viaje para reconstruir la ruta en el mapa
+  // 6. Leer todos los lotes de un viaje para reconstruir la ruta en el mapa
   async getTripPoints(tripId: string): Promise<TrackPoint[]> {
     const batchesRef = collection(this.firestore, `trips/${tripId}/batches`);
     const q = query(batchesRef, orderBy('batchIndex', 'asc'));

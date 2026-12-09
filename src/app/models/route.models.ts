@@ -1,10 +1,14 @@
 export type TripStatus = 'active' | 'paused' | 'completed';
 
+export type TravelMode = 'walk' | 'moto' | 'vehicle';
+
+export type GpsQuality = 'idle' | 'searching' | 'good' | 'fair' | 'poor';
+
 export interface TrackPoint {
   lat: number;
   lng: number;
   timestamp: number; // epoch ms para cálculos rápidos de tiempo y paradas
-  speed?: number | null; // m/s si lo da el GPS
+  speed?: number | null; // m/s (del GPS o estimada)
   accuracy?: number | null; // metros
 }
 
@@ -28,6 +32,7 @@ export interface RouteBatch {
 export interface Trip {
   id?: string;
   title: string;
+  mode?: TravelMode;
   status: TripStatus;
   startedAt: number;
   endedAt?: number;
