@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "traza-rutas-gicson"
+  },
+  "targets": {
+    "traza-rutas-gicson": {
+      "hosting": {
+        "traza-rutas-app": [
+          "traza-rutas-gicson"
+        ]
+      }
+    }
+  }
+}
