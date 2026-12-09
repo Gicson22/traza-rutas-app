@@ -45,6 +45,8 @@ export class RouteDashboardComponent implements OnInit, OnDestroy {
   autoFollow = signal<boolean>(true);
   pendingBackup = signal<TrackerBackupState | null>(null);
   isRestoringBackup = signal<boolean>(false);
+  confirmDeleteTripId = signal<string | null>(null);
+  deletingTripId = signal<string | null>(null);
 
   private manualLocation = signal<TrackPoint | null>(null);
   private selectedTripLastPoint = signal<TrackPoint | null>(null);
@@ -429,6 +431,38 @@ export class RouteDashboardComponent implements OnInit, OnDestroy {
 
     if (this.polyline.getLatLngs().length > 0) {
       this.map.fitBounds(this.polyline.getBounds(), { padding: [32, 32], maxZoom: 18 });
+    }
+  }
+
+  requestDeleteTrip(tripId: string): void {
+    this.confirmDeleteTripId.set(this.confirmDeleteTripId() === tripId ? null : tripId);
+  }
+
+  cancelDeleteTrip(): void {
+    this.confirmDeleteTripId.set(null);
+  }
+
+  async confirmDeleteTrip(trip: Trip): Promise<void> {
+    if (!trip.id || this.deletingTripId()) return;
+    if (this.tracker.isTracking() && this.tracker.activeTripId() === trip.id) return;
+
+    this.deletingTripId.set(trip.id);
+    this.locationNotice.set(null);
+    try {
+      await this.tripService.deleteTrip(trip.id);
+      if (this.selectedTripId() === trip.id) {
+        this.selectedTripId.set(null);
+        this.selectedTripLastPoint.set(null);
+        this.polyline.setLatLngs([]);
+        this.stopsLayer.clearLayers();
+        this.historyMarkersLayer.clearLayers();
+      }
+      this.confirmDeleteTripId.set(null);
+    } catch (err) {
+      console.error(err);
+      this.locationNotice.set('No se pudo eliminar la ruta de Firestore.');
+    } finally {
+      this.deletingTripId.set(null);
     }
   }
 

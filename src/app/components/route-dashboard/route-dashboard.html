@@ -1,29 +1,34 @@
 <div class="app-shell">
   <header class="top-bar">
-    <div class="brand">
-      <h1>Traza Rutas</h1>
-      <span
-        class="badge"
-        [class.active]="tracker.isTracking() && !tracker.isPaused()"
-        [class.paused]="tracker.isPaused()"
-      >
-        @if (tracker.isPaused()) {
-          PAUSADA
-        } @else if (tracker.isTracking()) {
-          EN RUTA
-        } @else {
-          LISTO
-        }
-      </span>
+    <div class="header-top">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🧭</span>
+        <div class="brand-text">
+          <h1>Traza Rutas</h1>
+          <div class="brand-pills">
+            <span
+              class="badge"
+              [class.active]="tracker.isTracking() && !tracker.isPaused()"
+              [class.paused]="tracker.isPaused()"
+            >
+              @if (tracker.isPaused()) {
+                PAUSADA
+              } @else if (tracker.isTracking()) {
+                EN RUTA
+              } @else {
+                LISTO
+              }
+            </span>
 
-      @if (tracker.isTracking()) {
-        <span class="gps-pill" [attr.data-quality]="tracker.gpsQuality()">
-          {{ gpsStatusLabel() }}
-        </span>
-      }
-    </div>
+            @if (tracker.isTracking()) {
+              <span class="gps-pill" [attr.data-quality]="tracker.gpsQuality()">
+                {{ gpsStatusLabel() }}
+              </span>
+            }
+          </div>
+        </div>
+      </div>
 
-    <div class="route-controls">
       <button
         type="button"
         class="btn btn-locate"
@@ -33,7 +38,9 @@
         <span aria-hidden="true">📍</span>
         {{ tracker.isTracking() && !autoFollow() ? 'Seguir GPS' : 'Mi ubicación' }}
       </button>
+    </div>
 
+    <div class="route-controls">
       @if (!tracker.isTracking()) {
         <div class="mode-switch" role="group" aria-label="Modo de desplazamiento">
           @for (m of travelModes; track m.id) {
@@ -44,25 +51,30 @@
               [attr.aria-pressed]="tracker.travelMode() === m.id"
               (click)="tracker.setTravelMode(m.id)"
             >
-              <span aria-hidden="true">{{ m.icon }}</span> {{ m.label }}
+              <span aria-hidden="true">{{ m.icon }}</span>
+              <span>{{ m.label }}</span>
             </button>
           }
         </div>
 
-        <input
-          type="text"
-          class="route-input"
-          aria-label="Nombre de la ruta"
-          placeholder="Ej. Reparto Norte / Salida Campo"
-          [(ngModel)]="routeTitle"
-          (keydown.enter)="onStart()"
-        />
-        <button type="button" class="btn btn-start" (click)="onStart()">Iniciar Ruta</button>
+        <div class="start-row">
+          <input
+            type="text"
+            class="route-input"
+            aria-label="Nombre de la ruta"
+            placeholder="Ej. Reparto Norte / Salida Campo"
+            [(ngModel)]="routeTitle"
+            (keydown.enter)="onStart()"
+          />
+          <button type="button" class="btn btn-start" (click)="onStart()">Iniciar Ruta</button>
+        </div>
       } @else {
-        <button type="button" class="btn btn-pause" (click)="onTogglePause()">
-          {{ tracker.isPaused() ? 'Reanudar' : 'Pausar' }}
-        </button>
-        <button type="button" class="btn btn-stop" (click)="onStop()">Finalizar Ruta</button>
+        <div class="active-actions">
+          <button type="button" class="btn btn-pause" (click)="onTogglePause()">
+            {{ tracker.isPaused() ? 'Reanudar' : 'Pausar' }}
+          </button>
+          <button type="button" class="btn btn-stop" (click)="onStop()">Finalizar Ruta</button>
+        </div>
       }
     </div>
   </header>
@@ -122,28 +134,25 @@
   <main class="main-grid">
     <div class="map-panel">
       <div class="map-toolbar">
-        <div class="map-toolbar-group">
-          <span class="map-toolbar-label">Vista:</span>
-          <div class="layer-switch" role="group" aria-label="Capa del mapa">
-            <button
-              type="button"
-              class="layer-btn"
-              [class.active]="mapLayer() === 'street'"
-              [attr.aria-pressed]="mapLayer() === 'street'"
-              (click)="setMapLayer('street')"
-            >
-              <span aria-hidden="true">🗺️</span> Calle
-            </button>
-            <button
-              type="button"
-              class="layer-btn"
-              [class.active]="mapLayer() === 'satellite'"
-              [attr.aria-pressed]="mapLayer() === 'satellite'"
-              (click)="setMapLayer('satellite')"
-            >
-              <span aria-hidden="true">🛰️</span> Satélite
-            </button>
-          </div>
+        <div class="layer-switch" role="group" aria-label="Capa del mapa">
+          <button
+            type="button"
+            class="layer-btn"
+            [class.active]="mapLayer() === 'street'"
+            [attr.aria-pressed]="mapLayer() === 'street'"
+            (click)="setMapLayer('street')"
+          >
+            <span aria-hidden="true">🗺️</span> Calle
+          </button>
+          <button
+            type="button"
+            class="layer-btn"
+            [class.active]="mapLayer() === 'satellite'"
+            [attr.aria-pressed]="mapLayer() === 'satellite'"
+            (click)="setMapLayer('satellite')"
+          >
+            <span aria-hidden="true">🛰️</span> Satélite
+          </button>
         </div>
 
         <div class="map-toolbar-actions">
@@ -172,28 +181,63 @@
       <h2>Historial de Rutas</h2>
       <div class="trips-stack">
         @for (trip of trips$ | async; track trip.id) {
-          <button
-            type="button"
-            class="trip-item"
-            [class.selected]="selectedTripId() === trip.id"
-            (click)="onSelectTrip(trip)"
-          >
-            <div class="trip-header">
-              <strong>{{ trip.title }}</strong>
-              <span class="trip-status" [attr.data-status]="trip.status">
-                {{ getTripStatusLabel(trip.status) }}
-              </span>
+          <div class="trip-item" [class.selected]="selectedTripId() === trip.id">
+            <div class="trip-row">
+              <button type="button" class="trip-select" (click)="onSelectTrip(trip)">
+                <div class="trip-header">
+                  <strong>{{ trip.title }}</strong>
+                  <span class="trip-status" [attr.data-status]="trip.status">
+                    {{ getTripStatusLabel(trip.status) }}
+                  </span>
+                </div>
+                <div class="trip-meta">
+                  <span>{{ getModeLabel(trip.mode) }}</span>
+                  <span>·</span>
+                  <span>{{ formatDistance(trip.distanceMeters) }}</span>
+                  <span>·</span>
+                  <span>{{ trip.stopsCount }} paradas</span>
+                  <span>·</span>
+                  <span>{{ trip.startedAt | date: 'short' }}</span>
+                </div>
+              </button>
+
+              @if (!(tracker.isTracking() && tracker.activeTripId() === trip.id) && trip.id) {
+                <button
+                  type="button"
+                  class="trip-delete-btn"
+                  [attr.aria-label]="'Eliminar ruta ' + trip.title"
+                  [disabled]="deletingTripId() === trip.id"
+                  (click)="requestDeleteTrip(trip.id)"
+                >
+                  <span aria-hidden="true">🗑️</span>
+                </button>
+              }
             </div>
-            <div class="trip-meta">
-              <span>{{ getModeLabel(trip.mode) }}</span>
-              <span>·</span>
-              <span>{{ formatDistance(trip.distanceMeters) }}</span>
-              <span>·</span>
-              <span>{{ trip.stopsCount }} paradas</span>
-              <span>·</span>
-              <span>{{ trip.startedAt | date: 'short' }}</span>
-            </div>
-          </button>
+
+            @if (confirmDeleteTripId() === trip.id) {
+              <div class="trip-confirm" role="region" aria-label="Confirmar eliminación">
+                <span>¿Eliminar del historial?</span>
+                <div class="trip-confirm-actions">
+                  <button
+                    type="button"
+                    class="btn btn-stop btn-sm"
+                    [disabled]="deletingTripId() === trip.id"
+                    (click)="confirmDeleteTrip(trip)"
+                  >
+                    {{ deletingTripId() === trip.id ? 'Eliminando...' : 'Sí, eliminar' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-neutral btn-sm"
+                    [disabled]="deletingTripId() === trip.id"
+                    (click)="cancelDeleteTrip()"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
         } @empty {
           <p class="empty-msg">Aún no hay rutas registradas.</p>
         }

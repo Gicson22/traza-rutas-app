@@ -16,6 +16,7 @@ body {
   margin: 0;
   font-family: system-ui, -apple-system, sans-serif;
   color: #0f172a;
+  background: #f1f5f9;
 }
 
 h1,
@@ -28,12 +29,25 @@ h2 {
   min-inline-size: var(--target-size);
   padding: 8px 14px;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
   color: #fff;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .btn-sm {
@@ -50,13 +64,13 @@ h2 {
 
 .btn-locate.follow-paused {
   background: #0f766e;
-  box-shadow: 0 0 0 2px #99f6e4;
+  box-shadow: 0 0 0 2px #5eead4;
 }
 
 .alert-error,
 .alert-backup {
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: 10px;
   margin-bottom: 14px;
   font-size: 0.9rem;
 }
@@ -76,4 +90,196 @@ h2 {
   background: #eff6ff;
   color: #1e3a8a;
   border: 1px solid #bfdbfe;
+}
+
+.badge,
+.gps-pill {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+  letter-spacing: 0.03em;
+}
+
+.badge.active,
+.trip-status[data-status='active'] {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.badge.paused,
+.trip-status[data-status='paused'] {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.gps-pill {
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.gps-pill[data-quality='good'] {
+  background: rgba(16, 185, 129, 0.22);
+  color: #a7f3d0;
+  border-color: rgba(110, 231, 183, 0.4);
+}
+
+.gps-pill[data-quality='fair'] {
+  background: rgba(59, 130, 246, 0.24);
+  color: #bfdbfe;
+  border-color: rgba(147, 197, 253, 0.4);
+}
+
+.gps-pill[data-quality='poor'],
+.gps-pill[data-quality='searching'] {
+  background: rgba(245, 158, 11, 0.24);
+  color: #fde68a;
+  border-color: rgba(252, 211, 77, 0.4);
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.kpi-card,
+.map-panel,
+.history-panel {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.kpi-card {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kpi-value {
+  font-size: 1.2rem;
+  color: #0f172a;
+}
+
+.kpi-sub {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #b45309;
+}
+
+.trips-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trip-item {
+  width: 100%;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 6px;
+}
+
+.trip-item:hover {
+  border-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.trip-item.selected {
+  border-color: #2563eb;
+  background: #dbeafe;
+}
+
+.trip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trip-select {
+  flex: 1;
+  min-width: 0;
+  min-block-size: var(--target-size);
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+  cursor: pointer;
+  color: inherit;
+}
+
+.trip-delete-btn {
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
+  border: 1px solid #fecaca;
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.trip-delete-btn:hover {
+  background: #fef2f2;
+}
+
+.trip-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 8px 6px 2px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.trip-confirm-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.trip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.trip-status {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.trip-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: #475569;
 }

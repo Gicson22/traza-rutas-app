@@ -6,6 +6,7 @@ import {
   doc,
   setDoc,
   updateDoc,
+  writeBatch,
   collectionData,
   query,
   orderBy,
@@ -120,5 +121,32 @@ export class TripService {
     });
 
     return allPoints;
+  }
+
+  // 7. Eliminar un viaje junto con todos sus lotes en Firestore (evita subcolecciones huérfanas)
+  async deleteTrip(tripId: string): Promise<void> {
+    const batchesRef = collection(this.firestore, `trips/${tripId}/batches`);
+    const snapshot = await getDocs(batchesRef);
+    const docs = snapshot.docs;
+    const tripDocRef = doc(this.firestore, `trips/${tripId}`);
+
+    if (docs.length === 0) {
+      const batch = writeBatch(this.firestore);
+      batch.delete(tripDocRef);
+      await batch.commit();
+      return;
+    }
+
+    for (let i = 0; i < docs.length; i += 450) {
+      const batch = writeBatch(this.firestore);
+      const chunk = docs.slice(i, i + 450);
+      for (const d of chunk) {
+        batch.delete(d.ref);
+      }
+      if (i + 450 >= docs.length) {
+        batch.delete(tripDocRef);
+      }
+      await batch.commit();
+    }
   }
 }
