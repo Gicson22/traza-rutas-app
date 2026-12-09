@@ -1,0 +1,111 @@
+<div class="app-shell">
+  <header class="top-bar">
+    <div class="brand">
+      <h1>Traza Rutas</h1>
+      <span class="badge" [class.active]="tracker.isTracking()">
+        {{ tracker.isTracking() ? 'EN RUTA' : 'LISTO' }}
+      </span>
+    </div>
+
+    <div class="route-controls">
+      <button type="button" class="btn btn-locate" (click)="centerOnCurrentLocation()">
+        📍 Mi ubicación
+      </button>
+
+      @if (!tracker.isTracking()) {
+        <input
+          type="text"
+          class="route-input"
+          placeholder="Ej. Reparto Norte / Salida Campo"
+          [(ngModel)]="routeTitle"
+          (keydown.enter)="onStart()"
+        />
+        <button type="button" class="btn btn-start" (click)="onStart()">Iniciar Ruta</button>
+      } @else {
+        <button type="button" class="btn btn-stop" (click)="onStop()">Finalizar Ruta</button>
+      }
+    </div>
+  </header>
+
+  @if (locationNotice() || tracker.errorMessage()) {
+    <div class="alert-error">
+      {{ locationNotice() || tracker.errorMessage() }}
+    </div>
+  }
+
+  <section class="kpis">
+    <div class="kpi-card">
+      <span class="kpi-label">Distancia</span>
+      <strong class="kpi-value">{{ formatDistance(tracker.totalDistanceMeters()) }}</strong>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Paradas</span>
+      <strong class="kpi-value">{{ tracker.detectedStops().length }}</strong>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Tiempo detenido</span>
+      <strong class="kpi-value">{{ formatDuration(tracker.totalStoppedMs()) }}</strong>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">Puntos GPS</span>
+      <strong class="kpi-value">{{ tracker.points().length }}</strong>
+    </div>
+  </section>
+
+  <main class="main-grid">
+    <div class="map-panel">
+      <div class="map-toolbar">
+        <span class="map-toolbar-label">Vista del mapa:</span>
+        <div class="layer-switch">
+          <button
+            type="button"
+            class="layer-btn"
+            [class.active]="mapLayer() === 'street'"
+            (click)="setMapLayer('street')"
+          >
+            🗺️ Calle
+          </button>
+          <button
+            type="button"
+            class="layer-btn"
+            [class.active]="mapLayer() === 'satellite'"
+            (click)="setMapLayer('satellite')"
+          >
+            🛰️ Satélite
+          </button>
+        </div>
+      </div>
+      <div id="route-map"></div>
+    </div>
+
+    <aside class="history-panel">
+      <h2>Historial de Rutas</h2>
+      <div class="trips-stack">
+        @for (trip of trips$ | async; track trip.id) {
+          <button
+            type="button"
+            class="trip-item"
+            [class.selected]="selectedTripId() === trip.id"
+            (click)="onSelectTrip(trip)"
+          >
+            <div class="trip-header">
+              <strong>{{ trip.title }}</strong>
+              <span class="trip-status" [attr.data-status]="trip.status">
+                {{ trip.status === 'active' ? 'Activa' : 'Completada' }}
+              </span>
+            </div>
+            <div class="trip-meta">
+              <span>{{ formatDistance(trip.distanceMeters) }}</span>
+              <span>·</span>
+              <span>{{ trip.stopsCount }} paradas</span>
+              <span>·</span>
+              <span>{{ trip.startedAt | date: 'short' }}</span>
+            </div>
+          </button>
+        } @empty {
+          <p class="empty-msg">Aún no hay rutas registradas.</p>
+        }
+      </div>
+    </aside>
+  </main>
+</div>
