@@ -133,7 +133,7 @@ export class RouteDashboardComponent implements OnInit, OnDestroy {
   private initMap(): void {
     this.map = L.map('route-map', {
       preferCanvas: true,
-      maxZoom: 20,
+      maxZoom: 19,
     }).setView([-3.5031, -80.2731], 14);
 
     // Pane superior para etiquetas de calles sobre vista satelital
@@ -142,7 +142,7 @@ export class RouteDashboardComponent implements OnInit, OnDestroy {
     labelsPane.style.pointerEvents = 'none';
 
     this.streetLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 20,
+      maxZoom: 19,
       maxNativeZoom: 19,
       attribution: '© OpenStreetMap',
     });
@@ -150,8 +150,8 @@ export class RouteDashboardComponent implements OnInit, OnDestroy {
     const imageryBase = L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       {
-        maxZoom: 20,
-        maxNativeZoom: 17, // Evita "Map data not yet available" al acercar en campo/periferia
+        maxZoom: 19,
+        maxNativeZoom: 18, // Aprovecha zoom 18 nítido de Esri y evita tiles sin datos en >=19
         attribution: 'Tiles © Esri',
       }
     );
@@ -160,8 +160,8 @@ export class RouteDashboardComponent implements OnInit, OnDestroy {
       'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
       {
         pane: 'labelsPane',
-        maxZoom: 20,
-        maxNativeZoom: 17,
+        maxZoom: 19,
+        maxNativeZoom: 18,
       }
     );
 
@@ -169,8 +169,8 @@ export class RouteDashboardComponent implements OnInit, OnDestroy {
       'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
       {
         pane: 'labelsPane',
-        maxZoom: 20,
-        maxNativeZoom: 17,
+        maxZoom: 19,
+        maxNativeZoom: 18,
       }
     );
 
@@ -428,7 +428,7 @@ export class RouteDashboardComponent implements OnInit, OnDestroy {
     this.renderStops(stops);
 
     if (this.polyline.getLatLngs().length > 0) {
-      this.map.fitBounds(this.polyline.getBounds(), { padding: [32, 32] });
+      this.map.fitBounds(this.polyline.getBounds(), { padding: [32, 32], maxZoom: 18 });
     }
   }
 
